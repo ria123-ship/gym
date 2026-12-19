@@ -1,0 +1,18 @@
+name: scheduled-workflows
+on:
+  schedule:
+    - cron: "30 3 * * *"   # 09:00 IST renewal reminders (E)
+    - cron: "40 18 * * *"  # 00:10 IST expiry handling (G)
+    - cron: "30 14 * * *"  # 20:00 IST daily report (H)
+  workflow_dispatch:
+    inputs:
+      code: { description: "Workflow code E, G or H", required: true }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call backend
+        env: { CRON_SECRET: "${{ secrets.CRON_SECRET }}", API_URL: "${{ secrets.API_URL }}", SCHED: "${{ github.event.schedule }}", INPUT: "${{ github.event.inputs.code }}" }
+        run: |
+          case "$SCHED" in "30 3 * * *") C=E;; "40 18 * * *") C=G;; "30 14 * * *") C=H;; *) C="$INPUT";; esac
+          curl -fsS --retry 3 --max-time 120 -X POST -H "X-Cron-Secret: $CRON_SECRET" "$API_URL/api/cron/$C"

@@ -1,0 +1,2 @@
+import { createRoot } from "react-dom/client"; import "./index.css"; import App from "./App"; import Dashboard from "./Dashboard"; import Card from "./Card"; import Showcase from "./Showcase"; import Account from "./Account";
+createRoot(document.getElementById("root")!).render(location.pathname.startsWith("/admin") ? <Dashboard /> : location.pathname.startsWith("/account") ? <Account /> : location.pathname.startsWith("/datavero") ? <Showcase /> : location.pathname.startsWith("/card/") ? <Card /> : <App />);
